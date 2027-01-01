@@ -2,13 +2,14 @@ from glom import Path, T, glom  # type: ignore
 
 
 def collection_reduce(int_collection, func):
-    """Create a closure that consists of lazily executing a function on an iterable"""
+    """Create a closure that consists of lazily executing a function on an iterable."""
     return lambda: func(int_collection)
 
 
 def index_reference(flock, *indexes, **kwargs):
     """
-    return closure that references values stored elsewhere using glom.
+    Return closure that references values stored elsewhere using glom.
+
     :type flock: flock.core.FlockDict
     :param indexes: keys to be resolved in order via item access (tree walking)
     :return: 0 parameter function with all parameters included as a closure, returns referenced value
@@ -28,7 +29,8 @@ def index_reference(flock, *indexes, **kwargs):
 
 def attr_reference(flock, *indexes, **kwargs):
     """
-    return closure that references values stored elsewhere using glom.
+    Return closure that references values stored elsewhere using glom.
+
     :type flock: flock.core.FlockDict
     :param indexes: attributes or keys to be resolved in order (tree walking)
     :return: 0 parameter function with all parameters included as a closure, returns referenced value

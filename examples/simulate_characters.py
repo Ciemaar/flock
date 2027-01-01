@@ -1,4 +1,4 @@
-"""EXPERIMENTAL simulate characters"""
+"""EXPERIMENTAL simulate characters."""
 
 import random
 from functools import partial
@@ -11,14 +11,14 @@ sheet = {"seed": 42}
 
 
 def die(num, sides, rnd=None):
-    """Local die function"""
+    """Local die function."""
     if not rnd:
         rnd = random
     return sum(rnd.randint(1, sides) for x in range(num))
 
 
 def model():
-    """create and return a character"""
+    """Create and return a character."""
     char = FlockDict(sheet)
     mythica.model.apply_rules(char)
     char["rand"] = lambda: random.Random(char["seed"])

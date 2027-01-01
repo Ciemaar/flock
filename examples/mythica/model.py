@@ -223,7 +223,8 @@ class HeroicSkill(Skill):
     def __init__(self, name, skill_type=HEROIC, cost=1, level=1, bonuses: dict | None = None):
         if bonuses is None:
             bonuses = {}
-        assert skill_type == HEROIC
+        if skill_type != HEROIC:
+            raise ValueError(f"A HeroicSkill must be {HEROIC}, not {skill_type}")
         super().__init__(name, skill_type, cost, xp=None, level=level)
         self.bonuses = bonuses
 
@@ -290,11 +291,28 @@ class Conduit(HeroicSkill):
 
 
 yaml.add_representer(Conduit, Conduit.representer)
-yaml.add_constructor("!conduit", Conduit.constructor)
 
 PhysicalSkill = partial(Skill, skill_type=PHYSICAL)
 MentalSkill = partial(Skill, skill_type=MENTAL)
 WeaponSkill = partial(Skill, skill_type=WEAPON)
+
+
+class SheetLoader(yaml.SafeLoader):
+    """Load a saved character: plain YAML plus this module's own skill classes, and no other Python objects."""
+
+
+def _construct_skill(loader, suffix, node):
+    """Rebuild a skill from its saved attributes, refusing any other class."""
+    skill_class = {cls.__name__: cls for cls in (Skill, HeroicSkill)}.get(suffix.rpartition(".")[2])
+    if skill_class is None:
+        raise yaml.constructor.ConstructorError(None, None, f"{suffix} is not a skill", node.start_mark)
+    skill = skill_class.__new__(skill_class)
+    skill.__dict__.update(loader.construct_mapping(node, deep=True))
+    return skill
+
+
+SheetLoader.add_constructor("!conduit", Conduit.constructor)
+SheetLoader.add_multi_constructor("tag:yaml.org,2002:python/object:", _construct_skill)
 
 
 @click.command()
@@ -374,7 +392,7 @@ def main(infile, outfile):
         char["Race"] = "Human"
         char["level"] = 8
     else:
-        for key, value in yaml.load(infile, Loader=yaml.Loader).items():
+        for key, value in yaml.load(infile, Loader=SheetLoader).items():
             char[key] = value
 
     apply_rules(char)

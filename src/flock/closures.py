@@ -1,7 +1,3 @@
-__author__ = "Andy Fundinger"
-
-from closure_collector.closures import index_reference
-
 """
 The closures module provides helper functions for creating common sorts of closures that you might need in
 working with flock.
@@ -33,12 +29,18 @@ and the names are separately at:
 >>> sgPrinter.__code__.co_freevars
 ('param',)
 """
+
+__author__ = "Andy Fundinger"
+
+from closure_collector.closures import index_reference
+
 reference = index_reference  # preserving old name/location
 
 
 def lookup(mapping, index, table):
     """
-    Create a closure that looks up the specified value from the table
+    Create a closure that looks up the specified value from the table.
+
     :type mapping: Mapping the FlockDict or other Mapping to look up from
     :type index: str the index in the Mapping to check
     :type table: Mapping the table to lookup from
