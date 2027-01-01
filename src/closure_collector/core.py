@@ -37,7 +37,8 @@ class CCBase(metaclass=ABCMeta):
     @abstractmethod
     def check(self, path):
         """
-        check for any contents that would prevent this Aggregator from being used normally, esp sheared.
+        Check for any contents that would prevent this Aggregator from being used normally, esp sheared.
+
         :type path: list the path to this object, will be prepended to any errors generated
         :return: list of errors that prevent items in this Aggregator from being sheared.
         """
@@ -45,7 +46,7 @@ class CCBase(metaclass=ABCMeta):
     @abstractmethod
     def shear(self, record_errors=False):
         """
-        Convert this closure collection into a simple object
+        Convert this closure collection into a simple object.
 
         :param record_errors: if True any exception raised will be stored in place of the result that caused it rather
         than continuing up the call stack
@@ -55,8 +56,7 @@ class CCBase(metaclass=ABCMeta):
 
     @abstractmethod
     def __dir__(self):
-        """Closure collector objects all support the dir() method returning the added attributes"""
-        pass
+        """Closure collector objects all support the dir() method returning the added attributes."""
 
     def __call__(self):
         """
@@ -67,7 +67,7 @@ class CCBase(metaclass=ABCMeta):
         return self
 
     def clear_cache(self):
-        """Empty any cache kept on this object"""
+        """Empty any cache kept on this object."""
 
     def get_relatives(self) -> Iterable:
         return ()
@@ -77,7 +77,7 @@ class DynamicClosureCollector(CCBase):
     """Base class for closure collector objects that change over time."""
 
     def __init__(self, root=None):
-        """ """
+        """Start with an empty cache and no relatives, under `root` if one is given."""
         super().__init__()
         self.cache = {}
         self.root = root
@@ -296,7 +296,8 @@ class ClosureCollector(ClosurePromiseCollector):
 
     def check(self, path=None):
         """
-        check for any contents that would prevent this ClosureCollector from being used normally, esp sheared.
+        Check for any contents that would prevent this ClosureCollector from being used normally, esp sheared.
+
         TODO: Confirm that the promises evaluate successfully.
 
         :type path: list the path to this object, will be prepended to any errors generated
@@ -312,7 +313,8 @@ class ClosureCollector(ClosurePromiseCollector):
                 value_check = value.check(path + [key])
                 if value_check:  # if anything showed up wrong in the check
                     ret[key] = value_check
-            assert callable(value)
+            if not callable(value):
+                raise TypeError(f"Expected a callable, got {value!r}")
         return ret
 
     def shear(self, record_errors=False):
@@ -358,9 +360,7 @@ class ClosureCollector(ClosurePromiseCollector):
 
 
 class ClosureMapping(ClosurePromiseMapping, MutableMapping):
-    """
-    A mutable mapping that contains lambdas which will be evaluated when indexed
-    """
+    """A mutable mapping that contains lambdas which will be evaluated when indexed."""
 
     def __init__(self, indict: list[tuple] | Mapping | None = None, root=None):
         if indict is None:
@@ -401,7 +401,8 @@ class ClosureMapping(ClosurePromiseMapping, MutableMapping):
                 value_check = value.check(path + [key])
                 if value_check:
                     ret[key] = value_check
-            assert callable(value)
+            if not callable(value):
+                raise TypeError(f"Expected a callable, got {value!r}")
         return ret
 
     def shear(self, record_errors=False):
@@ -483,7 +484,8 @@ class ClosureList(ClosurePromiseMapping, MutableSequence):
                 value_check = value.check(path + [key])
                 if value_check:
                     ret[key] = value_check
-            assert callable(value)
+            if not callable(value):
+                raise TypeError(f"Expected a callable, got {value!r}")
         return ret
 
     def shear(self, record_errors=False):
@@ -575,7 +577,7 @@ class ClosureMappingReduction(BaseClosureReduction, CCBase, Mapping):
 
     def check(self, path=None):
         """
-        check for any contents that would prevent this Aggregator from being used normally, esp sheared.
+        Check for any contents that would prevent this Aggregator from being used normally, esp sheared.
         """
         if path is None:
             path = []
@@ -661,7 +663,7 @@ class ClosureReduction(BaseClosureReduction):
 
     def check(self, path=None):
         """
-        check for any contents that would prevent this Aggregator from being used normally, esp sheared.
+        Check for any contents that would prevent this Aggregator from being used normally, esp sheared.
         """
         if path is None:
             path = []
